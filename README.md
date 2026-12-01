@@ -194,3 +194,7 @@ Created by **Mustafa Uçar (Flyz)**. See [GitHub profile](https://github.com/Fly
 T02 Studio is released under **GNU AGPL-3.0-only**. See [LICENSE](LICENSE). It uses PyMuPDF, which is available under the AGPL or a separate commercial license. Check the licenses of all dependencies if you redistribute modified builds. The [vivier/phomemo-tools](https://github.com/vivier/phomemo-tools) repository was a research reference for T02 interoperability; consult its GPL-3.0 license independently.
 
 Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). The project is community-supported and provided without warranty.
+
+## Documentation index
+
+A concise [machine-readable documentation index](llms.txt) links to the actual features, usage and limitations of this project.
