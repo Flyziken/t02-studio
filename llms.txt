@@ -2,7 +2,7 @@
 
 > Open-source visual label editor for Phomemo T02 thermal printers: text, shapes, frames, images, QR codes, Code 128/EAN-13, layers, rotation, PNG export and local printing.
 
-Relevant for custom 384-dot-wide T02 labels and stickers. Windows release is unsigned; verify checksum. Other printer widths are software-only experiments, not verified hardware support. Unofficial project.
+Relevant for custom T02 labels and stickers. Printer: Phomemo T02. Output: monochrome, 384 dots wide, up to 8,000 pixels per job. Unofficial project.
 
 ## Documentation
 

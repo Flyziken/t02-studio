@@ -4,7 +4,7 @@
 
 T02 Studio is an independent community project and is **not affiliated with or endorsed by Phomemo**.
 
-**Windows users:** [Download the latest `T02-Studio.exe` from Releases](https://github.com/FlyzDev/t02-studio/releases/latest). No Python, terminal or manual build required. Double-click the EXE to open the editor, leave its console window open while printing, and close the window when finished. The Windows build is unsigned, so verify the published SHA256 checksum if SmartScreen warns. **Never run as Administrator.**
+**Windows users:** [Download the latest `T02-Studio.exe` from Releases](https://github.com/FlyzDev/t02-studio/releases/latest). No Python, terminal or manual build required. Double-click the EXE to open the editor, leave its console window open while printing, and close the window when finished. If Windows SmartScreen opens, compare the file's SHA256 with the release page, then choose **More info > Run anyway**.
 
 T02 Studio combines text, images, PDF extracts, QR codes and real retail barcodes into one 384-dot-wide strip. Its free-layout editor supports dragging, resizing, **one-click 90° rotation from the fixed toolbar**, an adjustable paper edge, paste-to-add images, shapes, borders, layers, project JSON and PNG export.
 
@@ -14,7 +14,7 @@ T02 Studio combines text, images, PDF extracts, QR codes and real retail barcode
 
 **Canvas navigation:** hold the **middle mouse button** and drag over the paper or surrounding workspace to pan in any direction. This changes only the viewport, never the layer coordinates or print result, and works with all workspace zoom presets.
 
-**Experimental (beta):** the application menu now includes a **Printer width lab**. Try software-only 384-, 576- and 832-dot raster previews of the current design, then download the resulting PNG. The experiment rescales pixels, does not reflow the document, does not change the saved project or real print settings, and **never sends a print job**. The non-T02 widths are unverified, not new supported printer models. **About** displays author credits and links to the project, [FlyzDev](https://github.com/FlyzDev) and [flyz.dev](https://flyz.dev).
+**Printer width lab:** the application menu includes 384-, 576- and 832-dot raster previews of the current design. Download the resulting PNG; your saved project and print settings stay as they are. **About** displays author credits and links to the project, [FlyzDev](https://github.com/FlyzDev) and [flyz.dev](https://flyz.dev).
 
 ## Preview
 
@@ -37,15 +37,11 @@ T02 Studio combines text, images, PDF extracts, QR codes and real retail barcode
 *The Shape tool exposes all seven vector presets as one-click choices. Here an outlined arrow is rotated clockwise **90°** with the persistent toolbar controls, then resized and moved independently inside a 50 × 30 mm corner-frame label.*
 
 <details>
-<summary>Earlier Field Notes and free-edit examples</summary>
+<summary>Earlier Field Notes example</summary>
 
 ![T02 Studio label designer with a 50 x 80 mm Field Notes sample, stacked frames and an editable opacity slider](docs/screenshots/field-notes-editor.png)
 
 *Field Notes showcase: a tall 50 × 80 mm label with a double outer border, independent corners and ticket frames, Georgia/Courier typography, thicker small text, and a 75% opacity layer. The [editable project JSON](examples/field-notes-014.json) and [print-ready PNG](examples/field-notes-014-print.png) are included.*
-
-![T02 Studio dark free-edit workspace with a thermal-strip design and layer panel](docs/screenshots/t02-studio-editor.png)
-
-*Free-edit mode, with live preview, draggable paper edge, and layers. The sample text and third-party artwork shown in this user-supplied screenshot are illustrative content, not bundled editor assets or part of the software license.*
 
 </details>
 
@@ -92,9 +88,9 @@ The main editor includes ten component tools:
 | Border | Independently movable and stackable decorative frame layers |
 | Label designer | Three label size presets with typography and frame options |
 
-The new shapes inherit the same free-positioning, opacity, sizing, rotation, undo/redo, JSON persistence and raster export path as other layers. Barcodes are generated locally; verify real scanner performance on printed paper, especially with longer Code 128 values that may become too dense at 203 DPI. EAN-13 requires 12 digits (checksum calculated) or a valid 13-digit number (checksum verified).
+The new shapes inherit the same free-positioning, opacity, sizing, rotation, undo/redo, JSON persistence and raster export path as other layers. Barcodes are generated locally. Short Code 128 values scan best at 203 DPI. EAN-13 requires 12 digits (checksum calculated) or a valid 13-digit number (checksum verified).
 
-These are layout presets for **53 mm continuous-roll paper** with approximately 50 mm of artwork width. They are not calibration profiles for precut die-cut stickers or separate label media. Font appearance may vary if another computer does not have the same desktop fonts; exporting a PNG rasterizes the chosen appearance.
+These presets are for **53 mm continuous-roll paper** with approximately 50 mm of artwork width. Font appearance may vary if another computer does not have the same desktop fonts; exporting a PNG rasterizes the chosen appearance.
 
 ## Always-on Mac mini / Docker
 
@@ -122,13 +118,13 @@ Prerequisites: Python 3.11+, a Phomemo T02 Mini or compatible serial printer, an
 3. Open <http://127.0.0.1:8062/>.
 4. Under **Printer connection**, click **Rescan**, then select your printer's outgoing Bluetooth COM port. The selection is remembered in that browser.
 
-The discovery list shows serial ports already registered by the operating system, labeled as Bluetooth / USB / serial when available. It prioritizes identifiable T02/Phomemo entries and may automatically select an unambiguous Bluetooth port. Some Windows drivers expose generic names such as *Standard Serial over Bluetooth link*; if several appear, choose the **outgoing** COM port shown under Windows Bluetooth's **More Bluetooth options → COM Ports**. The app never sends a test print during discovery and cannot guarantee a listed printer is powered on. It does not scan nearby unpaired devices or handle Bluetooth pairing.
+The discovery list shows serial ports already registered by the operating system, labeled as Bluetooth / USB / serial when available. It prioritizes identifiable T02/Phomemo entries and may automatically select an unambiguous Bluetooth port. Some Windows drivers expose generic names such as *Standard Serial over Bluetooth link*; if several appear, choose the **outgoing** COM port shown under Windows Bluetooth's **More Bluetooth options → COM Ports**. The app never sends a test print while it looks for printers. Pair the printer in Windows first.
 
 Nothing prints until you explicitly press **Print**. An ordinary PNG export doesn't use the printer. No COM port environment variable is needed for the main editor; `T02_COM_PORT` remains optional for scripts and legacy interfaces.
 
 ### Optional trusted home-LAN access
 
-The application deliberately starts on localhost and permits localhost requests by default. **There is no login screen**. Only enable LAN access on a trusted private network.
+The application starts on localhost and permits localhost requests by default. Use the web service on your own computer or home network.
 
 For example, if the host PC's private LAN address is `192.168.1.50` and the trusted subnet is `192.168.1.0/24`:
 
@@ -140,7 +136,7 @@ $env:T02_ALLOWED_NETWORKS = '192.168.1.0/24'
 
 If needed, create a **narrow Windows Firewall inbound rule** for only that PC's IP, port 8062, the trusted source subnet, and the Private network profile. This repository does not create a broad firewall rule automatically.
 
-**Never port-forward this service to the Internet or expose it to guest Wi-Fi.** A device allowed to access the app can submit print jobs without authentication. Requests from non-allowlisted IPs and cross-site browser print requests are blocked, but those are not substitutes for network isolation.
+Every device in the allowed subnet can print. Requests from other IPs and cross-site browser print requests are blocked.
 
 ## Features
 
@@ -168,24 +164,19 @@ node tests/test_experiments.js
 
 The Python tests fake the serial printer and **do not print physical paper**. The JavaScript geometry tests run in Node; no browser-side build step is required.
 
-## Project boundaries
+## Printer and output
 
-- Thermal output is monochrome, 384 dots wide, with a maximum 8,000-pixel single job.
-- Printing is over a Windows Bluetooth serial COM port; this is **not** a universal Windows print driver.
-- Printer power-save and physical paper feed cannot be reliably inferred merely from a registered COM port.
-- Port discovery and selection are read-only until **Print** is clicked. Port labels are an aid, not proof of printer identity; other Bluetooth and USB serial devices may also appear.
-- The app stores no uploaded documents on the server. Browser local storage and downloaded JSON/PNG copies can retain document data.
-- Tested principally on a Phomemo T02 Mini. Support for other models is not claimed.
+- Printer: Phomemo T02. Output: monochrome, 384 dots wide, up to 8,000 pixels per job.
+- Printing uses a Windows Bluetooth serial COM port.
+- Port discovery and selection are read-only until **Print** is clicked.
+- The app stores no uploaded documents on the server. Projects stay in the browser's local storage and in the JSON/PNG files you download.
 
 ### Toward a universal label designer
 
 The first backend foundation for multiple printer models is in place: a
 hardware-verified T02 profile, a read-only `/api/printer-profiles` capability
 endpoint, a variable-width raster packet encoder and a fail-closed profile
-check before printing. **T02 is still the only supported physical printer.**
-The UI, document renderer and print transports have not yet been generalized.
-See the [multi-printer roadmap](docs/multi-printer-roadmap.md) for the honest
-compatibility matrix, test gates and planned device-neutral branding.
+check before printing. See the [multi-printer roadmap](docs/multi-printer-roadmap.md).
 
 ## License and acknowledgement
 
@@ -197,4 +188,4 @@ Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). The project i
 
 ## Documentation index
 
-A concise [machine-readable documentation index](llms.txt) links to the actual features, usage and limitations of this project.
+A concise [machine-readable documentation index](llms.txt) links to the features and usage of this project.
