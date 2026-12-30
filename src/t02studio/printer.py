@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import threading
+import time
 from dataclasses import dataclass
 from typing import Callable
 
@@ -13,7 +14,10 @@ from .profiles import PrinterProfile, T02_PROFILE
 from .protocol import encode_raster
 
 _PRINT_LOCK = threading.Lock()
-SERIAL_CHUNK_BYTES = 1024
+SERIAL_CHUNK_BYTES = 256
+SERIAL_OPEN_DELAY_SECONDS = 0.15
+SERIAL_CHUNK_DELAY_SECONDS = 0.025
+SERIAL_CLOSE_DELAY_SECONDS = 0.35
 
 
 class PrinterError(RuntimeError):
@@ -36,7 +40,8 @@ class PrintResult:
 
 def print_image(image: Image.Image, port_name: str = "COM6",
                 serial_factory: Callable | None = None,
-                *, profile: PrinterProfile = T02_PROFILE) -> PrintResult:
+                *, profile: PrinterProfile = T02_PROFILE,
+                sleep: Callable[[float], None] = time.sleep) -> PrintResult:
     if profile != T02_PROFILE or not profile.hardware_verified or profile.transport != "serial":
         raise PrinterUnavailable("This printer profile has not been verified for physical printing")
     if not re.fullmatch(r"COM\d{1,3}", port_name, flags=re.IGNORECASE):
@@ -59,12 +64,22 @@ def print_image(image: Image.Image, port_name: str = "COM6",
                 f"Could not open {port_name}. Is the T02 powered on and paired over Bluetooth? ({exc})") from exc
         try:
             with connection as serial_port:
+                if hasattr(serial_port, "reset_input_buffer"):
+                    serial_port.reset_input_buffer()
+                if hasattr(serial_port, "reset_output_buffer"):
+                    serial_port.reset_output_buffer()
+                if SERIAL_OPEN_DELAY_SECONDS > 0:
+                    sleep(SERIAL_OPEN_DELAY_SECONDS)
                 for offset in range(0, len(payload), SERIAL_CHUNK_BYTES):
                     chunk = payload[offset:offset + SERIAL_CHUNK_BYTES]
                     written = serial_port.write(chunk)
                     if written != len(chunk):
                         raise PrinterError("Print transfer was interrupted; check the printer before retrying")
+                    if offset + SERIAL_CHUNK_BYTES < len(payload) and SERIAL_CHUNK_DELAY_SECONDS > 0:
+                        sleep(SERIAL_CHUNK_DELAY_SECONDS)
                 serial_port.flush()
+                if SERIAL_CLOSE_DELAY_SECONDS > 0:
+                    sleep(SERIAL_CLOSE_DELAY_SECONDS)
         except PrinterError:
             raise
         except (OSError, RuntimeError, ValueError) as exc:
